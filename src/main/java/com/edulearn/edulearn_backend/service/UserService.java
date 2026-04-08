@@ -1,6 +1,7 @@
 package com.edulearn.edulearn_backend.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +16,8 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
     public Optional<User> getUserById(Long id) {
         return userRepository.findById(id);
     }
@@ -24,6 +27,7 @@ public class UserService {
     }
 
     public User createUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
@@ -37,5 +41,17 @@ public class UserService {
 
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
+    }
+
+    public User authenticateUser(String email, String password) {
+        List<User> users = userRepository.findAll();
+        for (User user : users) {
+            if (user.getEmail().equalsIgnoreCase(email) && passwordEncoder.matches(password, user.getPassword())) {
+                user.setLoginCount(user.getLoginCount() + 1);
+                userRepository.save(user);
+                return user;
+            }
+        }
+        return null;
     }
 }

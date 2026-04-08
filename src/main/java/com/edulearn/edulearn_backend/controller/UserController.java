@@ -48,15 +48,6 @@ public class UserController {
     }
     @PostMapping("/login")
 public User login(@RequestBody User loginRequest) {
-
-    List<User> users = userService.getAllUsers();
-
-    for (User user : users) {
-        if (user.getEmail().equals(loginRequest.getEmail())) {
-            return user;
-        }
-    }
-
-    return null;
+    return userService.authenticateUser(loginRequest.getEmail(), loginRequest.getPassword());
 }
 }
