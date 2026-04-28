@@ -14,6 +14,7 @@ public class User {
     private String email;
     private String password;
     private String role;
+    private String avatar;
     private int loginCount;
 
     public User() {}
@@ -24,6 +25,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.avatar = "";
         this.loginCount = 0;
     }
 
@@ -41,6 +43,9 @@ public class User {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getAvatar() { return avatar != null ? avatar : ""; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 
     public int getLoginCount() { return loginCount; }
     public void setLoginCount(int loginCount) { this.loginCount = loginCount; }

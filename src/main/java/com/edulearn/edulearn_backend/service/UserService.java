@@ -31,6 +31,10 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    public boolean emailExists(String email) {
+        return userRepository.findByEmailIgnoreCase(email).isPresent();
+    }
+
     public User updateUser(Long id, User user) {
         if (userRepository.existsById(id)) {
             user.setId(id);
@@ -44,14 +48,24 @@ public class UserService {
     }
 
     public User authenticateUser(String email, String password) {
-        List<User> users = userRepository.findAll();
-        for (User user : users) {
-            if (user.getEmail().equalsIgnoreCase(email) && passwordEncoder.matches(password, user.getPassword())) {
-                user.setLoginCount(user.getLoginCount() + 1);
-                userRepository.save(user);
-                return user;
-            }
+        Optional<User> optionalUser = userRepository.findByEmailIgnoreCase(email);
+        if (optionalUser.isEmpty()) {
+            return null;
         }
+
+        User user = optionalUser.get();
+        boolean passwordMatches = passwordEncoder.matches(password, user.getPassword());
+        boolean plainPasswordMatches = user.getPassword().equals(password);
+
+        if (passwordMatches || plainPasswordMatches) {
+            if (plainPasswordMatches) {
+                // Re-hash legacy/plaintext passwords on first successful login
+                user.setPassword(passwordEncoder.encode(password));
+            }
+            user.setLoginCount(user.getLoginCount() + 1);
+            return userRepository.save(user);
+        }
+
         return null;
     }
 }
